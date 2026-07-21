@@ -24,52 +24,95 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // -----------------------------------------------------------------
-    // Interactive Observability Dashboard
+    // Interactive Dual-Mode Observability Dashboard
     // -----------------------------------------------------------------
-    const dashboardData = {
-        vpn: {
-            title: "Broadband & L3VPN Provisioning",
-            sliUptimeLabel: "Tunnel Availability (SLI)",
-            sliUptimeVal: 99.98,
-            sloUptimeVal: 99.90,
-            sliLatencyLabel: "Provisioning Speed",
-            sliLatencyVal: "3.4m",
-            sloLatencyVal: "< 5.0m",
-            budgetVal: 91.2,
-            chartData: [99.85, 99.92, 99.95, 99.90, 99.99, 99.97, 99.98],
-            desc: "SLIs measure dynamic zero-touch provisioning pipelines across Nokia SR and Cisco routers."
+    const dashboardModes = {
+        sre: {
+            vpn: {
+                title: "Broadband & L3VPN Provisioning",
+                sliUptimeLabel: "Tunnel Availability (SLI)",
+                sliUptimeVal: 99.98,
+                sloUptimeVal: 99.90,
+                sliLatencyLabel: "Provisioning Speed",
+                sliLatencyVal: "3.4m",
+                sloLatencyVal: "< 5.0m",
+                budgetVal: 91.2,
+                chartData: [99.85, 99.92, 99.95, 99.90, 99.99, 99.97, 99.98],
+                desc: "SLIs measure dynamic zero-touch provisioning pipelines across Nokia SR and Cisco routers."
+            },
+            ticketing: {
+                title: "Day 2 Automation & Ticketing MTTR",
+                sliUptimeLabel: "Workflow Exec Success",
+                sliUptimeVal: 98.65,
+                sloUptimeVal: 98.00,
+                sliLatencyLabel: "Mean Time to Resolve",
+                sliLatencyVal: "11.2m",
+                sloLatencyVal: "< 15.0m",
+                budgetVal: 83.4,
+                chartData: [98.1, 98.4, 98.9, 98.2, 98.5, 98.7, 98.65],
+                desc: "Automated ticket handling triggered by telemetry alerts, driving remediation through Python action APIs."
+            },
+            firewall: {
+                title: "Security Policy Validation (GitOps)",
+                sliUptimeLabel: "Rule Compliance Rate",
+                sliUptimeVal: 100.0,
+                sloUptimeVal: 100.0,
+                sliLatencyLabel: "CI/CD Pipeline Validation",
+                sliLatencyVal: "1.8m",
+                sloLatencyVal: "< 3.0m",
+                budgetVal: 100.0,
+                chartData: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0],
+                desc: "Security-as-code audits validating security rules and whitelists on Fortigate and F5 BIG-IP before deployment."
+            }
         },
-        ticketing: {
-            title: "Day 2 Automation & Ticketing MTTR",
-            sliUptimeLabel: "Workflow Exec Success",
-            sliUptimeVal: 98.65,
-            sloUptimeVal: 98.00,
-            sliLatencyLabel: "Mean Time to Resolve",
-            sliLatencyVal: "11.2m",
-            sloLatencyVal: "< 15.0m",
-            budgetVal: 83.4,
-            chartData: [98.1, 98.4, 98.9, 98.2, 98.5, 98.7, 98.65],
-            desc: "Automated ticket handling triggered by telemetry alerts, driving remediation through Python action APIs."
-        },
-        firewall: {
-            title: "Security Policy Validation (GitOps)",
-            sliUptimeLabel: "Rule Compliance Rate",
-            sliUptimeVal: 100.0,
-            sloUptimeVal: 100.0,
-            sliLatencyLabel: "CI/CD Pipeline Validation",
-            sliLatencyVal: "1.8m",
-            sloLatencyVal: "< 3.0m",
-            budgetVal: 100.0,
-            chartData: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0],
-            desc: "Security-as-code audits validating security rules and whitelists on Fortigate and F5 BIG-IP before deployment."
+        pm: {
+            portal: {
+                title: "Developer Portal (Backstage IDP) Engagement",
+                sliUptimeLabel: "Active DAU/MAU Ratio",
+                sliUptimeVal: 82.40,
+                sloUptimeVal: 80.00,
+                sliLatencyLabel: "Avg. Scaffold Duration",
+                sliLatencyVal: "1.2m",
+                sloLatencyVal: "< 2.0m",
+                budgetVal: 88.5,
+                chartData: [78.5, 81.2, 80.9, 81.5, 83.1, 82.0, 82.4],
+                desc: "Product metrics tracking active developer engagement and template scaffolding durations on the internal developer portal (IDP)."
+            },
+            api_platform: {
+                title: "API Platform Load & Adoption",
+                sliUptimeLabel: "API Adoption Rate",
+                sliUptimeVal: 95.60,
+                sloUptimeVal: 90.00,
+                sliLatencyLabel: "P99 API Response Duration",
+                sliLatencyVal: "210ms",
+                sloLatencyVal: "< 300ms",
+                budgetVal: 94.8,
+                chartData: [92.0, 93.1, 94.5, 93.9, 95.1, 95.3, 95.6],
+                desc: "Tracking API endpoint onboarding, transaction volumes, and gateway latencies across internal microservices."
+            },
+            finops: {
+                title: "FinOps Cost Optimization (Kubecost)",
+                sliUptimeLabel: "Budget Variance Accuracy",
+                sliUptimeVal: 97.80,
+                sloUptimeVal: 95.00,
+                sliLatencyLabel: "Waste Reclaim Interval",
+                sliLatencyVal: "4.5h",
+                sloLatencyVal: "< 6.0h",
+                budgetVal: 96.0,
+                chartData: [94.0, 96.2, 95.8, 97.1, 96.9, 97.5, 97.8],
+                desc: "Financial operations metrics auditing compute waste reclaim intervals and alignment with cost budget objectives."
+            }
         }
     };
 
-    let activeUseCase = 'vpn';
+    let activeMode = 'sre'; // 'sre' or 'pm'
+    let activeUseCase = 'vpn'; // 'vpn', 'ticketing', 'firewall' for SRE / 'portal', 'api_platform', 'finops' for PM
     let isSimulating = false;
     let originalDataState = null;
 
-    const useCaseButtons = document.querySelectorAll('.use-case-btn');
+    const modeButtons = document.querySelectorAll('.db-mode-btn');
+    const sidebarContainer = document.getElementById('db-sidebar-container');
+    
     const dbTitle = document.getElementById('db-usecase-title');
     const dbDesc = document.getElementById('db-usecase-desc');
     
@@ -88,26 +131,74 @@ document.addEventListener('DOMContentLoaded', () => {
     const simButton = document.getElementById('btn-simulate-incident');
     const logOutput = document.getElementById('db-log-output');
 
-    // Switch Use Case
-    useCaseButtons.forEach(btn => {
+    // Switch Dashboard Mode (SRE vs PM)
+    modeButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            if (isSimulating) return; // Prevent switching during active incident simulation
+            if (isSimulating) return;
             
-            useCaseButtons.forEach(b => b.classList.remove('active'));
+            modeButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             
-            activeUseCase = btn.dataset.usecase;
+            activeMode = btn.dataset.mode;
+            activeUseCase = activeMode === 'sre' ? 'vpn' : 'portal';
+            
+            renderSidebar();
             updateDashboardUI();
         });
     });
 
+    // Render the Sidebar Dynamically based on SRE/PM Mode
+    function renderSidebar() {
+        sidebarContainer.innerHTML = '';
+        
+        let buttons = [];
+        if (activeMode === 'sre') {
+            buttons = [
+                { id: 'vpn', title: 'Broadband & L3VPN', subtitle: 'NSO Auto-Provisioning' },
+                { id: 'ticketing', title: 'Day 2 MTTR Workflow', subtitle: 'Alert-to-Ticketing Pipeline' },
+                { id: 'firewall', title: 'Security-as-Code Compliance', subtitle: 'GitOps Rule Validation' }
+            ];
+        } else {
+            buttons = [
+                { id: 'portal', title: 'Developer Portal (IDP)', subtitle: 'Internal Portal Adoption' },
+                { id: 'api_platform', title: 'API Platform Metrics', subtitle: 'Adopted Load & Latency' },
+                { id: 'finops', title: 'FinOps Optimization', subtitle: 'Compute Waste Reclaim' }
+            ];
+        }
+        
+        buttons.forEach(btn => {
+            const buttonEl = document.createElement('button');
+            buttonEl.className = `use-case-btn ${btn.id === activeUseCase ? 'active' : ''}`;
+            buttonEl.dataset.usecase = btn.id;
+            buttonEl.innerHTML = `
+                <div>
+                    <h4>${btn.title}</h4>
+                    <p>${btn.subtitle}</p>
+                </div>
+                <span class="status-dot"></span>
+            `;
+            
+            buttonEl.addEventListener('click', () => {
+                if (isSimulating) return;
+                
+                document.querySelectorAll('.use-case-btn').forEach(b => b.classList.remove('active'));
+                buttonEl.classList.add('active');
+                
+                activeUseCase = btn.id;
+                updateDashboardUI();
+            });
+            
+            sidebarContainer.appendChild(buttonEl);
+        });
+    }
+
     function updateDashboardUI() {
-        const data = dashboardData[activeUseCase];
+        const data = dashboardModes[activeMode][activeUseCase];
         dbTitle.textContent = data.title;
         dbDesc.textContent = data.desc;
         
         dbSliUptimeLabel.textContent = data.sliUptimeLabel;
-        dbSliUptimeVal.textContent = data.sliUptimeVal + '%';
+        dbSliUptimeVal.textContent = data.sliUptimeVal + (activeUseCase === 'api_platform' || activeUseCase === 'finops' || activeUseCase === 'portal' ? '%' : '%');
         dbSloUptimeVal.textContent = data.sloUptimeVal + '%';
         
         dbSliLatencyLabel.textContent = data.sliLatencyLabel;
@@ -137,7 +228,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const height = chartSvg.clientHeight || 200;
         const padding = 25;
         
-        // Find min and max
         const minVal = Math.min(...dataPoints) - 0.05;
         const maxVal = Math.max(...dataPoints) + 0.05;
         const range = maxVal - minVal || 1;
@@ -147,18 +237,15 @@ document.addEventListener('DOMContentLoaded', () => {
         
         dataPoints.forEach((val, idx) => {
             const x = padding + idx * step;
-            // invert y because SVG coordinates start from top left
             const y = height - padding - ((val - minVal) / range) * (height - padding * 2);
             points.push({x, y});
         });
         
-        // Generate SVG Path
         let pathD = `M ${points[0].x} ${points[0].y}`;
         for (let i = 1; i < points.length; i++) {
             pathD += ` L ${points[i].x} ${points[i].y}`;
         }
         
-        // Draw path line
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         line.setAttribute('d', pathD);
         line.setAttribute('fill', 'none');
@@ -168,14 +255,12 @@ document.addEventListener('DOMContentLoaded', () => {
         line.setAttribute('stroke-linejoin', 'round');
         chartSvg.appendChild(line);
 
-        // Draw area gradient path
         let areaD = `${pathD} L ${points[points.length - 1].x} ${height - padding} L ${points[0].x} ${height - padding} Z`;
         const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         area.setAttribute('d', areaD);
         area.setAttribute('fill', 'url(#chart-gradient)');
         chartSvg.appendChild(area);
 
-        // Add dots for coordinates
         points.forEach((pt, i) => {
             const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             circle.setAttribute('cx', pt.x);
@@ -185,7 +270,6 @@ document.addEventListener('DOMContentLoaded', () => {
             circle.setAttribute('stroke', 'var(--secondary)');
             circle.setAttribute('stroke-width', '2');
             
-            // Tooltip interactive hover
             circle.addEventListener('mouseenter', () => {
                 circle.setAttribute('r', '8');
                 circle.setAttribute('fill', 'var(--accent)');
@@ -198,7 +282,6 @@ document.addEventListener('DOMContentLoaded', () => {
             chartSvg.appendChild(circle);
         });
 
-        // Add Grid/Guides
         const guide = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         guide.setAttribute('x1', padding);
         guide.setAttribute('y1', height - padding);
@@ -209,67 +292,92 @@ document.addEventListener('DOMContentLoaded', () => {
         chartSvg.appendChild(guide);
     }
 
-    // Trigger Initial Render
+    // Initialize Sidebar and Dashboard UI
+    renderSidebar();
     updateDashboardUI();
-    window.addEventListener('resize', () => renderChart(dashboardData[activeUseCase].chartData));
+    
+    window.addEventListener('resize', () => renderChart(dashboardModes[activeMode][activeUseCase].chartData));
 
-    // Incident Simulator Trigger
+    // Simulation Trigger
     simButton.addEventListener('click', () => {
         if (isSimulating) return;
         isSimulating = true;
         simButton.disabled = true;
-        simButton.textContent = "Handling Incident...";
+        simButton.textContent = "Processing...";
         
-        // Add danger states to the active navigation button
         const activeBtn = document.querySelector('.use-case-btn.active');
         const activeDot = activeBtn.querySelector('.status-dot');
         activeDot.classList.add('burning');
         
-        // Backup original state
-        originalDataState = { ...dashboardData[activeUseCase] };
+        originalDataState = { ...dashboardModes[activeMode][activeUseCase] };
         
-        // Degradation parameters based on usecase
         let alertMsg = "";
-        if (activeUseCase === 'vpn') {
-            dashboardData[activeUseCase].sliUptimeVal = 99.82; // breaching 99.90
-            dashboardData[activeUseCase].sliLatencyVal = "6.8m"; // breaching < 5.0m
-            dashboardData[activeUseCase].budgetVal = 87.6;
-            dashboardData[activeUseCase].chartData.push(99.82);
-            alertMsg = "ALERT [09:12:04] Tunnel down on Nokia 7750 router POP-4. L3VPN Tunnel Availability degraded.";
-        } else if (activeUseCase === 'ticketing') {
-            dashboardData[activeUseCase].sliUptimeVal = 97.40; // breaching 98.00
-            dashboardData[activeUseCase].sliLatencyVal = "19.5m"; // breaching < 15.0m
-            dashboardData[activeUseCase].budgetVal = 78.2;
-            dashboardData[activeUseCase].chartData.push(97.40);
-            alertMsg = "ALERT [09:12:04] Kafka consumer queue backlog backlog-event-prod exceeding threshold. Automation MTTR rising.";
+        let recoveryMsg = "";
+        
+        if (activeMode === 'sre') {
+            if (activeUseCase === 'vpn') {
+                dashboardModes[activeMode][activeUseCase].sliUptimeVal = 99.82;
+                dashboardModes[activeMode][activeUseCase].sliLatencyVal = "6.8m";
+                dashboardModes[activeMode][activeUseCase].budgetVal = 87.6;
+                dashboardModes[activeMode][activeUseCase].chartData.push(99.82);
+                alertMsg = "ALERT [12:04] Tunnel down on Nokia 7750 PE router. L3VPN Availability degraded.";
+                recoveryMsg = "SUCCESS [12:07] Automation workflow executed. Route redirected via Ansible. SLI restored.";
+            } else if (activeUseCase === 'ticketing') {
+                dashboardModes[activeMode][activeUseCase].sliUptimeVal = 97.40;
+                dashboardModes[activeMode][activeUseCase].sliLatencyVal = "19.5m";
+                dashboardModes[activeMode][activeUseCase].budgetVal = 78.2;
+                dashboardModes[activeMode][activeUseCase].chartData.push(97.40);
+                alertMsg = "ALERT [12:04] Day 2 ticket pipeline queue backlog exceeded. MTTR SLO breached.";
+                recoveryMsg = "SUCCESS [12:07] Kafka consumer scaled on Kubernetes. Alert backlog processed.";
+            } else {
+                dashboardModes[activeMode][activeUseCase].sliUptimeVal = 99.10;
+                dashboardModes[activeMode][activeUseCase].sliLatencyVal = "4.2m";
+                dashboardModes[activeMode][activeUseCase].budgetVal = 92.4;
+                dashboardModes[activeMode][activeUseCase].chartData.push(99.10);
+                alertMsg = "ALERT [12:04] Unauthorized ACL policy delta detected on Juniper Core Switch pipeline.";
+                recoveryMsg = "SUCCESS [12:07] GitOps roll-back executed. Switch configuration compliance restored.";
+            }
         } else {
-            dashboardData[activeUseCase].sliUptimeVal = 99.10; // breaching 100.00
-            dashboardData[activeUseCase].sliLatencyVal = "4.2m"; // breaching < 3.0m
-            dashboardData[activeUseCase].budgetVal = 92.4;
-            dashboardData[activeUseCase].chartData.push(99.10);
-            alertMsg = "ALERT [09:12:04] GitOps security validator: unauthorized ACL injection detected on Juniper core switch pipeline.";
+            // PM metrics simulation
+            if (activeUseCase === 'portal') {
+                dashboardModes[activeMode][activeUseCase].sliUptimeVal = 76.50;
+                dashboardModes[activeMode][activeUseCase].sliLatencyVal = "2.8m";
+                dashboardModes[activeMode][activeUseCase].budgetVal = 82.1;
+                dashboardModes[activeMode][activeUseCase].chartData.push(76.50);
+                alertMsg = "PRODUCT ALARM [12:04] IDP Scaffold Failure Rate exceeding 10% on Go templates. Developer friction high.";
+                recoveryMsg = "PRODUCT RESOLVED [12:07] Backstage scaffolding template patched. Developer scaffold speed normalized.";
+            } else if (activeUseCase === 'api_platform') {
+                dashboardModes[activeMode][activeUseCase].sliUptimeVal = 88.50;
+                dashboardModes[activeMode][activeUseCase].sliLatencyVal = "380ms";
+                dashboardModes[activeMode][activeUseCase].budgetVal = 91.2;
+                dashboardModes[activeMode][activeUseCase].chartData.push(88.50);
+                alertMsg = "PRODUCT ALARM [12:04] API Gateway transaction bottleneck. P99 latency spikes on route orchestration API.";
+                recoveryMsg = "PRODUCT RESOLVED [12:07] Rate-limiting configs auto-adjusted. Gateway load shed successful.";
+            } else {
+                dashboardModes[activeMode][activeUseCase].sliUptimeVal = 92.10;
+                dashboardModes[activeMode][activeUseCase].sliLatencyVal = "7.8h";
+                dashboardModes[activeMode][activeUseCase].budgetVal = 91.5;
+                dashboardModes[activeMode][activeUseCase].chartData.push(92.10);
+                alertMsg = "FINOPS ALARM [12:04] Compute cost anomaly detected on AWS cluster EKS-DEV. Idle compute cost spikes.";
+                recoveryMsg = "FINOPS RESOLVED [12:07] Kubecost lifecycle hook triggered. Reclaimed 14 idle namespaces.";
+            }
         }
 
         updateDashboardUI();
         
-        // Log alerts
         logOutput.innerHTML = `
             <div style="color: var(--danger); font-weight: 500;">${alertMsg}</div>
-            <div style="color: var(--warning); margin-top: 5px;">→ SLO breached. Initializing auto-healing actions via Ansible & Cisco NSO...</div>
+            <div style="color: var(--warning); margin-top: 5px;">→ Initiating automated platform healing sequence...</div>
         `;
         
-        // Timeout 1: run automation repair
         setTimeout(() => {
             logOutput.innerHTML += `
-                <div style="color: var(--accent); margin-top: 5px;">→ Executing reconciliation scripts on endpoint devices. Loading network states...</div>
-                <div style="color: var(--accent);">→ Dynamic route adjustment. Re-syncing config archive from Git database...</div>
+                <div style="color: var(--accent); margin-top: 5px;">→ Reconciling telemetry state with network configuration archive...</div>
             `;
         }, 1500);
 
-        // Timeout 2: resolve incident
         setTimeout(() => {
-            // Restore healed stats
-            dashboardData[activeUseCase] = {
+            dashboardModes[activeMode][activeUseCase] = {
                 ...originalDataState,
                 chartData: [...originalDataState.chartData, originalDataState.sliUptimeVal]
             };
@@ -278,12 +386,31 @@ document.addEventListener('DOMContentLoaded', () => {
             activeDot.classList.remove('burning');
             
             logOutput.innerHTML += `
-                <div style="color: var(--success); font-weight: 500; margin-top: 5px;">SUCCESS [09:12:07] Automation workflow executed. Devices reconciled. All SLIs restored to safe state.</div>
+                <div style="color: var(--success); font-weight: 500; margin-top: 5px;">${recoveryMsg}</div>
             `;
             
             isSimulating = false;
             simButton.disabled = false;
             simButton.textContent = "Simulate Network Incident";
         }, 3500);
+    });
+
+    // -----------------------------------------------------------------
+    // Interactive PRD Showcase Tabs
+    // -----------------------------------------------------------------
+    const prdTabs = document.querySelectorAll('.prd-tab');
+    const prdPanes = document.querySelectorAll('.prd-pane');
+
+    prdTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            prdTabs.forEach(t => t.classList.remove('active'));
+            prdPanes.forEach(p => p.classList.remove('active'));
+            
+            tab.classList.add('active');
+            const targetPane = document.getElementById(`prd-${tab.dataset.tab}`);
+            if (targetPane) {
+                targetPane.classList.add('active');
+            }
+        });
     });
 });
